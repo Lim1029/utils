@@ -1,18 +1,19 @@
 import numpy as np
-from astropy.convolution import convolve, Gaussian2DKernel
+from astropy.convolution import convolve, Gaussian2DKernel, convolve_fft
 import astropy.units as u
 from astropy.wcs import WCS
 from astropy.io import fits
 from reproject import reproject_interp
 import matplotlib.pyplot as plt
 
-def smooth_image(data, target_reso, current_reso, pixel_size):
+def smooth_image(data, target_reso, current_reso, pixel_size, mask=None):
     kernel_fwhm = np.sqrt(target_reso**2 - current_reso**2)
     kernel_stddev = kernel_fwhm / (2*np.sqrt(2*np.log(2)))
     kernel_stddev_pixel = kernel_stddev / pixel_size
     # print(kernel_stddev_pixel)
     gauss = Gaussian2DKernel(x_stddev=kernel_stddev_pixel, y_stddev=kernel_stddev_pixel)
-    result = convolve(data, gauss)
+    # result = convolve(data, gauss, mask=mask)
+    result = convolve_fft(data, gauss, mask=mask)
     return result
     
 def reproject_image(data, header, fov, target_beam):
